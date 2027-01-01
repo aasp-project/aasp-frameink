@@ -1,0 +1,22 @@
+name: Review source inputs
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check source bytes and sample boundary
+        run: |
+          set -eu
+          test "$(wc -l < SOURCES.sha256)" -eq 10
+          sha256sum --check --strict SOURCES.sha256
+          test -s LICENSE
+          test -s DISTRIBUTION.md
+          test -s README.md && test -s README.zh-CN.md
+          test "$(find source -type f | wc -l)" -eq 4
+          test -z "$(find source -type l)"
+          test ! -e PAIR.json && test ! -e MANIFEST.json
